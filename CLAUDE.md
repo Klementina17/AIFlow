@@ -77,8 +77,7 @@ AIFlow/
 │   ├── App.jsx                # The list of routes (addresses), which page each shows, and the login gates
 │   ├── data/
 │   │   ├── demoAccount.js     # Demo manager email + password shown on the Login page
-│   │   ├── options.js         # Fixed lists: AI tools and statuses
-│   │   └── fakeData.js        # Fake data, still used by Dashboard (and the login page quote) until they load from Supabase
+│   │   └── options.js         # Fixed lists: AI tools and statuses
 │   ├── lib/
 │   │   ├── AuthContext.jsx    # Who is logged in: session, profile (name, role), loading, signOut
 │   │   ├── authErrors.js      # Turns Supabase error messages into friendly ones
@@ -216,5 +215,6 @@ The same two variables are set in the Netlify site settings for the live site.
 - At least one custom skill lives in `.claude/skills/<skill-name>/SKILL.md` and must be used at least once while building the project (for example on `feature/dashboard`).
   Current custom skills:
   - `git-commit`: commit, push and open a pull request when a feature is done.
-  - `add-use-case`: add sample use cases to the example data (`src/data/fakeData.js`, later `supabase/seed.sql`).
+  - `add-use-case`: add sample use cases to the example data in `supabase/seed.sql`.
+  - `new-dashboard-card`: add a new number or table to the manager Dashboard (helper in `stats.js`, same design, empty data shows 0, test, then `npm test` + `npm run build`).
 - Update this CLAUDE.md when the project changes (new folders, commands, tables or rules).
