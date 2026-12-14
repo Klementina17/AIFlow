@@ -88,8 +88,12 @@ AIFlow/
 │   └── pages/                 # One file per page (Login, Signup, MyUseCases, Review, Dashboard, ...)
 ├── tests/                     # Automated tests (Vitest), run with `npm test`
 ├── supabase/
-│   ├── migrations/            # SQL for tables, triggers and RLS policies
-│   └── seed.sql               # Sample departments and use cases
+│   ├── README.md              # Order to run the SQL, by-hand steps, security test checklist
+│   ├── migrations/            # Run in number order in the Supabase SQL editor:
+│   │   ├── 001_tables.sql             #   the 3 tables
+│   │   ├── 002_functions_triggers.sql #   sign-up trigger, updated_at, is_manager(), guard trigger
+│   │   └── 003_rls_policies.sql       #   RLS on + all policies
+│   └── seed.sql               # Departments, demo user names, 13 sample use cases
 ├── .claude/
 │   ├── commands/              # Custom slash commands (e.g. /spec)
 │   └── skills/<skill-name>/SKILL.md   # Custom skill(s) - required by the spec
