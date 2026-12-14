@@ -1,15 +1,16 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ClipboardCheck, LayoutDashboard, ListChecks, LogOut } from 'lucide-react'
 import Avatar from './Avatar.jsx'
 import DarkBackground from './DarkBackground.jsx'
 import Footer from './Footer.jsx'
 import Logo from './Logo.jsx'
-import { currentUser } from '../data/fakeData.js'
+import { useAuth } from '../lib/AuthContext.jsx'
 
-const links = [
+// managerOnly links are hidden for employees (the pages are also protected).
+const allLinks = [
   { to: '/my-use-cases', label: 'My use cases', icon: ListChecks },
-  { to: '/review', label: 'Review', icon: ClipboardCheck },
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/review', label: 'Review', icon: ClipboardCheck, managerOnly: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, managerOnly: true },
 ]
 
 // The current page's link glows purple, the others are grey.
@@ -28,6 +29,16 @@ function iconClass({ isActive }) {
 // The main layout: a sidebar on laptops, a top bar on phones,
 // the page in the middle and the footer at the bottom.
 export default function Layout() {
+  const { profile, signOut } = useAuth()
+  const navigate = useNavigate()
+  const isManager = profile.role === 'manager'
+  const links = allLinks.filter((link) => isManager || !link.managerOnly)
+
+  async function handleLogout() {
+    await signOut()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <div className="min-h-screen text-zinc-100">
       <DarkBackground />
@@ -41,14 +52,15 @@ export default function Layout() {
               <Logo />
             </Link>
             <div className="flex items-center gap-2">
-              <Avatar name={currentUser.full_name} size="sm" />
-              <Link
-                to="/login"
+              <Avatar name={profile.full_name} size="sm" />
+              <button
+                type="button"
+                onClick={handleLogout}
                 aria-label="Log out"
                 className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/5 hover:text-rose-400"
               >
                 <LogOut className="h-4 w-4" />
-              </Link>
+              </button>
             </div>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3">
@@ -96,20 +108,20 @@ export default function Layout() {
         </nav>
 
         <div className="m-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-          <Avatar name={currentUser.full_name} size="sm" />
+          <Avatar name={profile.full_name} size="sm" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">{currentUser.full_name}</p>
-            <p className="text-xs capitalize text-zinc-500">{currentUser.role}</p>
+            <p className="truncate text-sm font-semibold text-white">{profile.full_name}</p>
+            <p className="text-xs capitalize text-zinc-500">{profile.role}</p>
           </div>
-          {/* Visual only for now: just goes to the login page */}
-          <Link
-            to="/login"
+          <button
+            type="button"
+            onClick={handleLogout}
             title="Log out"
             aria-label="Log out"
             className="rounded-lg p-2 text-zinc-500 transition hover:bg-white/5 hover:text-rose-400"
           >
             <LogOut className="h-4 w-4" />
-          </Link>
+          </button>
         </div>
       </aside>
     </div>

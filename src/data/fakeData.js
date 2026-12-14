@@ -21,14 +21,9 @@ export const profiles = [
   { id: 'user-boris', full_name: 'Boris Nikolov', department_id: 'dep-it', role: 'manager' },
 ]
 
-// The fake "logged-in" person shown in the header and on "My use cases".
+// Whose fake use cases "My use cases" shows, until that page loads real data.
+// (The sidebar already shows the real logged-in user.)
 export const currentUser = profiles[0]
-
-// Placeholder demo account shown on the Login page (not a real account yet).
-export const demoManager = {
-  email: 'manager@demo.com',
-  password: 'demo-password',
-}
 
 export const useCases = [
   {

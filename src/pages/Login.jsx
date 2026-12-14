@@ -1,20 +1,35 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
-import { demoManager } from '../data/fakeData.js'
+import { demoManager } from '../data/demoAccount.js'
+import { supabase } from '../lib/supabaseClient.js'
+import { friendlyAuthError } from '../lib/authErrors.js'
 
 // Login page (shown in the right panel of AuthLayout).
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  // Visual only: no real login yet, just go to the app.
-  function handleSubmit(event) {
+  // Log in with Supabase. On success go to the page the user wanted, or My use cases.
+  async function handleSubmit(event) {
     event.preventDefault()
-    navigate('/my-use-cases')
+    setError('')
+    setBusy(true)
+    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password })
+    setBusy(false)
+    if (loginError) {
+      setError(friendlyAuthError(loginError))
+      return
+    }
+    navigate(location.state?.from?.pathname ?? '/my-use-cases', { replace: true })
   }
 
   const showPasswordButton = (
@@ -44,6 +59,9 @@ export default function Login() {
             icon={Mail}
             autoComplete="email"
             placeholder="you@company.com"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
           />
           <Input
             id="password"
@@ -53,9 +71,17 @@ export default function Login() {
             right={showPasswordButton}
             autoComplete="current-password"
             placeholder="••••••••"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
           />
-          <Button type="submit" className="w-full py-3">
-            Log in
+          {error && (
+            <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+              {error}
+            </p>
+          )}
+          <Button type="submit" className="w-full py-3" disabled={busy}>
+            {busy ? 'Logging in…' : 'Log in'}
           </Button>
         </form>
       </Card>
