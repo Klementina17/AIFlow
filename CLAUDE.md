@@ -77,18 +77,20 @@ AIFlow/
 │   ├── App.jsx                # The list of routes (addresses), which page each shows, and the login gates
 │   ├── data/
 │   │   ├── demoAccount.js     # Demo manager email + password shown on the Login page
-│   │   └── fakeData.js        # Fake use cases, used until those pages load from Supabase
+│   │   ├── options.js         # Fixed lists: AI tools and statuses
+│   │   └── fakeData.js        # Fake data, still used by Review and Dashboard until they load from Supabase
 │   ├── lib/
 │   │   ├── AuthContext.jsx    # Who is logged in: session, profile (name, role), loading, signOut
 │   │   ├── authErrors.js      # Turns Supabase error messages into friendly ones
 │   │   ├── stats.js           # Dashboard math (total hours, counts per status/department/tool)
-│   │   └── supabaseClient.js  # Creates the one Supabase client with the anon key
+│   │   ├── supabaseClient.js  # Creates the one Supabase client with the anon key
+│   │   └── useCasesApi.js     # Database calls for use cases + departments, form checks, friendly errors
 │   ├── index.css              # Loads Tailwind, Inter font theme and the dark page colors
 │   ├── components/            # App parts: Layout (sidebar), AuthLayout (quote + form), ProtectedRoute
 │   │   │                      #   (login gate + manager-only gate, GuestRoute), Footer, Logo,
 │   │   │                      #   Avatar, ToolChip, DarkBackground (grid + purple glow), UseCaseForm
 │   │   └── ui/                # Dark design building blocks: Button, Input, Select, Textarea, Card,
-│   │                          #   Badge (status), PageHeader, StatCard, EmptyState
+│   │                          #   Badge (status), PageHeader, StatCard, EmptyState, ConfirmDialog (popup)
 │   └── pages/                 # One file per page (Login, Signup, MyUseCases, Review, Dashboard, ...)
 ├── tests/                     # Automated tests (Vitest), run with `npm test`
 │                              #   fakeSupabase.js = pretend Supabase so tests never touch the real database

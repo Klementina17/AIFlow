@@ -1,7 +1,7 @@
 // Small helper functions that turn the use case list into numbers.
 // They only do math, with no screen parts, so they are easy to test.
 
-import { AI_TOOLS, STATUSES } from '../data/fakeData.js'
+import { AI_TOOLS, STATUSES } from '../data/options.js'
 
 // Total hours saved per week, counting ONLY use cases with status "In use".
 export function totalHoursInUse(useCases) {
