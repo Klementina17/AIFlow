@@ -1,0 +1,18 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Private school files
+AI_Use-Case_Tracker_Project_Spec_*.pdf
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
