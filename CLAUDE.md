@@ -78,7 +78,7 @@ AIFlow/
 │   ├── data/
 │   │   ├── demoAccount.js     # Demo manager email + password shown on the Login page
 │   │   ├── options.js         # Fixed lists: AI tools and statuses
-│   │   └── fakeData.js        # Fake data, still used by Review and Dashboard until they load from Supabase
+│   │   └── fakeData.js        # Fake data, still used by Dashboard (and the login page quote) until they load from Supabase
 │   ├── lib/
 │   │   ├── AuthContext.jsx    # Who is logged in: session, profile (name, role), loading, signOut
 │   │   ├── authErrors.js      # Turns Supabase error messages into friendly ones
