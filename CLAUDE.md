@@ -74,19 +74,24 @@ AIFlow/
 │   └── _redirects             # "/* /index.html 200" - stops 404s on refresh in Netlify
 ├── src/
 │   ├── main.jsx               # App entry point
-│   ├── App.jsx                # The list of routes (addresses) and which page each shows
+│   ├── App.jsx                # The list of routes (addresses), which page each shows, and the login gates
 │   ├── data/
-│   │   └── fakeData.js        # Fake example data used until Supabase is connected
+│   │   ├── demoAccount.js     # Demo manager email + password shown on the Login page
+│   │   └── fakeData.js        # Fake use cases, used until those pages load from Supabase
 │   ├── lib/
+│   │   ├── AuthContext.jsx    # Who is logged in: session, profile (name, role), loading, signOut
+│   │   ├── authErrors.js      # Turns Supabase error messages into friendly ones
 │   │   ├── stats.js           # Dashboard math (total hours, counts per status/department/tool)
-│   │   └── supabaseClient.js  # (planned) Creates the Supabase client with the anon key
+│   │   └── supabaseClient.js  # Creates the one Supabase client with the anon key
 │   ├── index.css              # Loads Tailwind, Inter font theme and the dark page colors
-│   ├── components/            # App parts: Layout (sidebar), AuthLayout (quote + form), Footer, Logo,
+│   ├── components/            # App parts: Layout (sidebar), AuthLayout (quote + form), ProtectedRoute
+│   │   │                      #   (login gate + manager-only gate, GuestRoute), Footer, Logo,
 │   │   │                      #   Avatar, ToolChip, DarkBackground (grid + purple glow), UseCaseForm
 │   │   └── ui/                # Dark design building blocks: Button, Input, Select, Textarea, Card,
 │   │                          #   Badge (status), PageHeader, StatCard, EmptyState
 │   └── pages/                 # One file per page (Login, Signup, MyUseCases, Review, Dashboard, ...)
 ├── tests/                     # Automated tests (Vitest), run with `npm test`
+│                              #   fakeSupabase.js = pretend Supabase so tests never touch the real database
 ├── supabase/
 │   ├── README.md              # Order to run the SQL, by-hand steps, security test checklist
 │   ├── migrations/            # Run in number order in the Supabase SQL editor:
