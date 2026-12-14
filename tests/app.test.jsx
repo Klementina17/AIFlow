@@ -22,7 +22,7 @@ describe('App', () => {
   })
 
   const pages = [
-    ['/login', 'Log in'],
+    ['/login', 'Log in to AIFlow'],
     ['/signup', 'Sign up'],
     ['/my-use-cases', 'My use cases'],
     ['/use-cases/new', 'New use case'],

@@ -75,14 +75,16 @@ AIFlow/
 ├── src/
 │   ├── main.jsx               # App entry point
 │   ├── App.jsx                # The list of routes (addresses) and which page each shows
-│   ├── index.css              # Loads Tailwind
 │   ├── data/
 │   │   └── fakeData.js        # Fake example data used until Supabase is connected
 │   ├── lib/
 │   │   ├── stats.js           # Dashboard math (total hours, counts per status/department/tool)
 │   │   └── supabaseClient.js  # (planned) Creates the Supabase client with the anon key
-│   ├── components/            # Reusable UI pieces (Layout, Footer, Card, StatusBadge, UseCaseForm, ...)
-│   │   └── ui.js              # Shared Tailwind class names for inputs and buttons
+│   ├── index.css              # Loads Tailwind, Inter font theme and the dark page colors
+│   ├── components/            # App parts: Layout (sidebar), AuthLayout (quote + form), Footer, Logo,
+│   │   │                      #   Avatar, ToolChip, DarkBackground (grid + purple glow), UseCaseForm
+│   │   └── ui/                # Dark design building blocks: Button, Input, Select, Textarea, Card,
+│   │                          #   Badge (status), PageHeader, StatCard, EmptyState
 │   └── pages/                 # One file per page (Login, Signup, MyUseCases, Review, Dashboard, ...)
 ├── tests/                     # Automated tests (Vitest), run with `npm test`
 ├── supabase/

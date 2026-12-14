@@ -1,65 +1,75 @@
-import { Outlet } from 'react-router-dom'
-import { CheckCircle2 } from 'lucide-react'
+import { Outlet, useLocation } from 'react-router-dom'
+import Avatar from './Avatar.jsx'
+import DarkBackground from './DarkBackground.jsx'
 import Footer from './Footer.jsx'
 import Logo from './Logo.jsx'
 import { useCases } from '../data/fakeData.js'
 import { formatHours, totalHoursInUse } from '../lib/stats.js'
 
-const points = [
-  'Log every way your team uses AI',
-  'Managers review and approve ideas',
-  'See the hours saved by tool and department',
-]
+const hoursSaved = formatHours(totalHoursInUse(useCases))
 
-// Split screen for Login and Sign up: a blue panel on the left (laptop only),
-// the form on the right.
+// One quote per page, shown big in the left panel.
+// `name` is optional: Login has a slogan with no name, Sign up has a person
+// from the fake data (not a real person).
+const quotes = {
+  login: { text: 'Know exactly what AI does for your company.' },
+  signup: {
+    text: 'Every idea starts small. Log it, test it, and let the numbers show what really works.',
+    name: 'Boris Nikolov',
+    role: 'IT manager',
+  },
+}
+
+// Two panels side by side for Login and Sign up:
+// a quote on the left (laptop only), the form on the right.
 export default function AuthLayout() {
+  const { pathname } = useLocation()
+  const quote = pathname === '/signup' ? quotes.signup : quotes.login
+
   return (
-    <div className="flex min-h-screen bg-white">
-      {/* Left: blue panel */}
-      <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-12 lg:flex lg:flex-col lg:justify-between">
-        {/* Soft decorative circles */}
-        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
+    <div className="relative flex min-h-screen text-zinc-100">
+      <DarkBackground />
+
+      {/* Left panel: logo, quote, numbers */}
+      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-r border-white/10 bg-zinc-900/40 p-12 backdrop-blur-sm lg:flex xl:p-16">
+        <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-purple-700/25 blur-3xl" />
 
         <div className="relative">
-          <Logo light />
+          <Logo />
         </div>
 
-        <div className="relative max-w-md">
-          <p className="text-4xl font-bold leading-tight tracking-tight text-white">
-            Turn AI ideas into hours saved.
-          </p>
-          <p className="mt-4 text-lg text-blue-100">
-            One place to track how your company uses AI, and what it gives back.
-          </p>
-          <ul className="mt-8 space-y-3">
-            {points.map((point) => (
-              <li key={point} className="flex items-center gap-3 text-blue-50">
-                <CheckCircle2 className="h-5 w-5 text-blue-200" />
-                {point}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <figure className="relative max-w-lg">
+          <blockquote className="text-3xl font-semibold leading-snug tracking-tight text-white xl:text-4xl">
+            {quote.text}
+          </blockquote>
+          {quote.name && (
+            <figcaption className="mt-8 flex items-center gap-3">
+              <Avatar name={quote.name} />
+              <div>
+                <p className="font-semibold text-white">{quote.name}</p>
+                <p className="text-sm text-zinc-400">{quote.role}</p>
+              </div>
+            </figcaption>
+          )}
+        </figure>
 
-        <div className="relative grid grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur">
-            <p className="text-3xl font-bold text-white">{formatHours(totalHoursInUse(useCases))}h</p>
-            <p className="mt-1 text-sm text-blue-100">saved every week</p>
+        <div className="relative grid max-w-lg grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <p className="text-3xl font-bold text-white">{hoursSaved}h</p>
+            <p className="mt-1 text-sm text-zinc-400">saved every week</p>
           </div>
-          <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <p className="text-3xl font-bold text-white">{useCases.length}</p>
-            <p className="mt-1 text-sm text-blue-100">use cases tracked</p>
+            <p className="mt-1 text-sm text-zinc-400">use cases tracked</p>
           </div>
         </div>
-      </div>
+      </aside>
 
-      {/* Right: the form */}
-      <div className="flex flex-1 flex-col">
-        <main className="flex flex-1 items-center justify-center px-6 py-12">
-          <div className="w-full max-w-sm">
-            <div className="mb-10 lg:hidden">
+      {/* Right panel: the form */}
+      <div className="relative flex flex-1 flex-col">
+        <main className="flex flex-1 items-center justify-center px-4 py-12">
+          <div className="w-full max-w-md">
+            <div className="mb-8 flex justify-center lg:hidden">
               <Logo />
             </div>
             <Outlet />

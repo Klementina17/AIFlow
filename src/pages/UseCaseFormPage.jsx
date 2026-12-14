@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import Card from '../components/Card.jsx'
-import PageHeader from '../components/PageHeader.jsx'
+import Card from '../components/ui/Card.jsx'
+import PageHeader from '../components/ui/PageHeader.jsx'
 import UseCaseForm from '../components/UseCaseForm.jsx'
 import { useCases } from '../data/fakeData.js'
 
@@ -15,7 +15,7 @@ export default function UseCaseFormPage() {
     <div className="mx-auto max-w-3xl">
       <Link
         to="/my-use-cases"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-900"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition hover:text-white"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to my use cases
@@ -32,7 +32,7 @@ export default function UseCaseFormPage() {
 
       <Card>
         {isEdit && !useCase ? (
-          <p className="p-8 text-slate-600">This use case was not found.</p>
+          <p className="p-8 text-zinc-400">This use case was not found.</p>
         ) : (
           <UseCaseForm useCase={useCase} />
         )}

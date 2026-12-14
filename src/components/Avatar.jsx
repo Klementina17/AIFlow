@@ -10,7 +10,7 @@ export default function Avatar({ name, size = 'md' }) {
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 font-semibold text-blue-700 ${sizeClass}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-purple-700/30 font-semibold text-violet-100 ring-1 ring-inset ring-violet-400/30 ${sizeClass}`}
     >
       {initials}
     </div>
