@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../src/App.jsx'
 import { GITHUB_URL } from '../src/components/Footer.jsx'
-import { fakeManager, setFakeUser } from './fakeSupabase.js'
+import { fakeManager, setFakeUseCases, setFakeUser } from './fakeSupabase.js'
 
 // Use the pretend Supabase instead of the real one.
 vi.mock('../src/lib/supabaseClient.js', async () => {
@@ -84,6 +84,20 @@ describe('App', () => {
   })
 
   it('Edit form is filled in with the use case', async () => {
+    setFakeUseCases([
+      {
+        id: 'uc-1',
+        user_id: fakeManager.id,
+        title: 'Write first drafts of social media posts',
+        problem: 'Writing weekly posts took most of Monday morning.',
+        ai_tool: 'ChatGPT',
+        department_id: 'dep-sales',
+        hours_saved_per_week: 3,
+        status: 'In use',
+        manager_comment: null,
+        created_at: '2026-11-02T09:00:00Z',
+      },
+    ])
     renderAt('/use-cases/uc-1/edit')
     expect(await screen.findByLabelText(/Title/)).toHaveValue('Write first drafts of social media posts')
   })

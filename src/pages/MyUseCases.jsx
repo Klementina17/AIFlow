@@ -1,30 +1,90 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  AlertCircle,
   CalendarDays,
   CheckCircle2,
   Clock,
   Inbox,
   Layers,
+  Loader2,
   MessageSquare,
   Pencil,
   Plus,
   Trash2,
 } from 'lucide-react'
 import Badge from '../components/ui/Badge.jsx'
-import { buttonClass } from '../components/ui/Button.jsx'
+import Button, { buttonClass } from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import StatCard from '../components/ui/StatCard.jsx'
 import ToolChip from '../components/ToolChip.jsx'
-import { currentUser, useCases } from '../data/fakeData.js'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDate, formatHours, totalHoursInUse } from '../lib/stats.js'
+import { deleteUseCase, fetchMyUseCases, friendlyDbError } from '../lib/useCasesApi.js'
 
 export default function MyUseCases() {
-  // Only the current user's use cases, newest first.
-  const myUseCases = useCases
-    .filter((uc) => uc.user_id === currentUser.id)
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+  const { user } = useAuth()
+  const userId = user?.id
+
+  // The list from the database (already newest first), and how loading went:
+  // 'loading' -> 'ready' or 'error'.
+  const [myUseCases, setMyUseCases] = useState([])
+  const [loadState, setLoadState] = useState('loading')
+  // Changing this number loads the list again ("Try again" button).
+  const [reloadCount, setReloadCount] = useState(0)
+
+  // The use case waiting in the "Are you sure?" popup (null = popup closed).
+  const [toDelete, setToDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  // Load my use cases from Supabase.
+  useEffect(() => {
+    if (!userId) return
+    let ignore = false
+    setLoadState('loading')
+    fetchMyUseCases(userId)
+      .then((rows) => {
+        if (ignore) return
+        setMyUseCases(rows)
+        setLoadState('ready')
+      })
+      .catch(() => {
+        if (!ignore) setLoadState('error')
+      })
+    return () => {
+      ignore = true
+    }
+  }, [userId, reloadCount])
+
+  function askToDelete(useCase) {
+    setDeleteError('')
+    setToDelete(useCase)
+  }
+
+  // useCallback keeps the same function between renders, so the popup's Esc listener stays put.
+  const closeDeletePopup = useCallback(() => {
+    setToDelete(null)
+    setDeleteError('')
+  }, [])
+
+  async function confirmDelete() {
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await deleteUseCase(toDelete.id)
+      // Remove the card from the list without loading everything again.
+      setMyUseCases((list) => list.filter((uc) => uc.id !== toDelete.id))
+      setToDelete(null)
+    } catch (error) {
+      setDeleteError(friendlyDbError(error))
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   const inUseCount = myUseCases.filter((uc) => uc.status === 'In use').length
 
@@ -43,7 +103,28 @@ export default function MyUseCases() {
         action={newButton}
       />
 
-      {myUseCases.length === 0 ? (
+      {loadState === 'loading' && (
+        <Card className="flex items-center justify-center gap-3 px-6 py-16 text-sm text-zinc-400">
+          <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
+          Loading your use cases…
+        </Card>
+      )}
+
+      {loadState === 'error' && (
+        <EmptyState
+          icon={AlertCircle}
+          title="Could not load your use cases"
+          text="Something went wrong while loading. Check your internet connection and try again."
+          action={
+            <Button variant="secondary" onClick={() => setReloadCount((n) => n + 1)}>
+              Try again
+            </Button>
+          }
+        />
+      )}
+
+      {loadState === 'ready' &&
+        (myUseCases.length === 0 ? (
         <EmptyState
           icon={Inbox}
           title="No use cases yet"
@@ -115,6 +196,8 @@ export default function MyUseCases() {
                   </Link>
                   <button
                     type="button"
+                    onClick={() => askToDelete(uc)}
+                    aria-label={`Delete ${uc.title}`}
                     className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-rose-500/10 hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -125,7 +208,18 @@ export default function MyUseCases() {
             ))}
           </div>
         </>
-      )}
+        ))}
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Delete this use case?"
+        text={toDelete ? `"${toDelete.title}" will be deleted. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        busy={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={closeDeletePopup}
+      />
     </div>
   )
 }

@@ -2,9 +2,8 @@
 // Field names match the planned Supabase tables, so this file can later be
 // swapped for real data without changing the pages much.
 
-export const AI_TOOLS = ['ChatGPT', 'Claude', 'Copilot', 'Gemini', 'Other']
-
-export const STATUSES = ['Idea', 'Testing', 'In use', 'Rejected']
+// The fixed lists now live in options.js. They are passed on here so older imports keep working.
+export { AI_TOOLS, STATUSES } from './options.js'
 
 export const departments = [
   { id: 'dep-sales', name: 'Sales' },

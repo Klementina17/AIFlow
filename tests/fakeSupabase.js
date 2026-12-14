@@ -12,7 +12,25 @@ export const fakeDepartments = [
   { id: 'dep-sales', name: 'Sales' },
 ]
 
-const state = { session: null, profile: null, listeners: [] }
+const state = { session: null, profile: null, listeners: [], useCases: [], useCasesError: null }
+
+// What the app sent to the use_cases table, so tests can check it.
+// Example: fakeCalls.insert[0] is the first row the app tried to create.
+export const fakeCalls = { insert: [], update: [], delete: [] }
+
+// Put pretend rows in the use_cases table (and forget earlier calls).
+export function setFakeUseCases(rows) {
+  state.useCases = rows.map((row) => ({ ...row }))
+  state.useCasesError = null
+  fakeCalls.insert = []
+  fakeCalls.update = []
+  fakeCalls.delete = []
+}
+
+// Make every use_cases request fail with this message (pass null to stop).
+export function setUseCasesError(message) {
+  state.useCasesError = message ? { message } : null
+}
 
 // Pretend someone is logged in (pass a profile), or nobody (pass null).
 export function setFakeUser(profile) {
@@ -32,6 +50,81 @@ function fakeQuery(rows) {
     order: () => query,
     maybeSingle: () => Promise.resolve({ data: rows[0] ?? null, error: null }),
     then: (resolve, reject) => Promise.resolve({ data: rows, error: null }).then(resolve, reject),
+  }
+  return query
+}
+
+// A small pretend "use_cases" table. It understands what the app uses:
+// select, eq (filter), order, maybeSingle, insert, update and delete.
+// Like the real database, a new row gets status "Idea".
+function useCasesQuery() {
+  const filters = []
+  let action = 'select'
+  let payload = null
+  let sortColumn = null
+  let ascending = true
+
+  function matches(row) {
+    return filters.every(([column, value]) => row[column] === value)
+  }
+
+  function run() {
+    if (state.useCasesError) return Promise.resolve({ data: null, error: state.useCasesError })
+    if (action === 'insert') {
+      fakeCalls.insert.push(payload)
+      const row = {
+        id: `uc-new-${state.useCases.length + 1}`,
+        status: 'Idea',
+        manager_comment: null,
+        created_at: new Date().toISOString(),
+        ...payload,
+      }
+      state.useCases.push(row)
+      return Promise.resolve({ data: [row], error: null })
+    }
+    const found = state.useCases.filter(matches)
+    if (action === 'update') {
+      fakeCalls.update.push({ filters: [...filters], changes: payload })
+      found.forEach((row) => Object.assign(row, payload))
+    }
+    if (action === 'delete') {
+      fakeCalls.delete.push({ filters: [...filters] })
+      state.useCases = state.useCases.filter((row) => !matches(row))
+    }
+    let rows = [...found]
+    if (sortColumn) {
+      rows.sort((a, b) => (a[sortColumn] < b[sortColumn] ? -1 : 1) * (ascending ? 1 : -1))
+    }
+    return Promise.resolve({ data: rows, error: null })
+  }
+
+  const query = {
+    select: () => query,
+    eq: (column, value) => {
+      filters.push([column, value])
+      return query
+    },
+    order: (column, options = {}) => {
+      sortColumn = column
+      ascending = options.ascending ?? true
+      return query
+    },
+    insert: (row) => {
+      action = 'insert'
+      payload = row
+      return query
+    },
+    update: (changes) => {
+      action = 'update'
+      payload = changes
+      return query
+    },
+    delete: () => {
+      action = 'delete'
+      return query
+    },
+    maybeSingle: () => run().then(({ data, error }) => ({ data: data?.[0] ?? null, error })),
+    then: (resolve, reject) => run().then(resolve, reject),
   }
   return query
 }
@@ -62,6 +155,7 @@ export const fakeSupabase = {
   from: (table) => {
     if (table === 'profiles') return fakeQuery(state.profile ? [state.profile] : [])
     if (table === 'departments') return fakeQuery(fakeDepartments)
+    if (table === 'use_cases') return useCasesQuery()
     return fakeQuery([])
   },
 }
