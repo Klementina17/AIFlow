@@ -12,7 +12,14 @@ export const fakeDepartments = [
   { id: 'dep-sales', name: 'Sales' },
 ]
 
-const state = { session: null, profile: null, listeners: [], useCases: [], useCasesError: null }
+const state = {
+  session: null,
+  profile: null,
+  listeners: [],
+  useCases: [],
+  useCasesError: null,
+  departmentsError: null,
+}
 
 // What the app sent to the use_cases table, so tests can check it.
 // Example: fakeCalls.insert[0] is the first row the app tried to create.
@@ -22,6 +29,7 @@ export const fakeCalls = { insert: [], update: [], delete: [] }
 export function setFakeUseCases(rows) {
   state.useCases = rows.map((row) => ({ ...row }))
   state.useCasesError = null
+  state.departmentsError = null
   fakeCalls.insert = []
   fakeCalls.update = []
   fakeCalls.delete = []
@@ -30,6 +38,11 @@ export function setFakeUseCases(rows) {
 // Make every use_cases request fail with this message (pass null to stop).
 export function setUseCasesError(message) {
   state.useCasesError = message ? { message } : null
+}
+
+// Make every departments request fail with this message (pass null to stop).
+export function setDepartmentsError(message) {
+  state.departmentsError = message ? { message } : null
 }
 
 // Pretend someone is logged in (pass a profile), or nobody (pass null).
@@ -43,13 +56,13 @@ export const fakeManager = { id: 'user-2', full_name: 'Boris Manager', role: 'ma
 
 // A tiny query builder: .select().eq().order() return itself,
 // .maybeSingle() gives one row, and `await` gives all rows.
-function fakeQuery(rows) {
+function fakeQuery(rows, error = null) {
   const query = {
     select: () => query,
     eq: () => query,
     order: () => query,
-    maybeSingle: () => Promise.resolve({ data: rows[0] ?? null, error: null }),
-    then: (resolve, reject) => Promise.resolve({ data: rows, error: null }).then(resolve, reject),
+    maybeSingle: () => Promise.resolve({ data: error ? null : (rows[0] ?? null), error }),
+    then: (resolve, reject) => Promise.resolve({ data: error ? null : rows, error }).then(resolve, reject),
   }
   return query
 }
@@ -154,7 +167,7 @@ export const fakeSupabase = {
   },
   from: (table) => {
     if (table === 'profiles') return fakeQuery(state.profile ? [state.profile] : [])
-    if (table === 'departments') return fakeQuery(fakeDepartments)
+    if (table === 'departments') return fakeQuery(fakeDepartments, state.departmentsError)
     if (table === 'use_cases') return useCasesQuery()
     return fakeQuery([])
   },

@@ -24,7 +24,7 @@ From the user's words, find:
 | `ai_tool` | Which AI tool |
 | `department_id` | Which department |
 | `hours_saved_per_week` | How many hours it saves each week |
-| `user_id` | Who wrote it (optional) |
+| author | Who wrote it (optional) |
 | `status` | Only if the user says one |
 | `manager_comment` | Only if the user gives one |
 
@@ -37,7 +37,8 @@ tools and statuses, so the dashboard stays varied.
 
 ## Step 2. Build a correct entry
 
-Read `src/data/fakeData.js` first to see the current lists and ids.
+Read `supabase/seed.sql` first to see the current departments, demo users and use cases.
+(The old `src/data/fakeData.js` file was removed: the app now reads everything from Supabase.)
 
 - **title**: short and clear, starts with a verb, at most about 80 characters.
   Example: "Write job ads for open positions".
@@ -47,19 +48,19 @@ Read `src/data/fakeData.js` first to see the current lists and ids.
   - "Microsoft Copilot", "GitHub Copilot" -> `Copilot`
   - "Bard" -> `Gemini`
   - any other tool (Midjourney, DeepL, ...) -> `Other`
-- **department_id**: the id of an existing department in `departments`
+- **department**: the name of an existing department in `seed.sql`
   (Sales, Marketing, Finance, HR, IT). If the user names a department that does
   not exist, ask which existing one to use. Do not add a new department.
 - **hours_saved_per_week**: a number, 0 or more. Decimals like 1.5 are fine.
   If not given, use `0`. Never negative.
 - **status**: `Idea` by default, like a real new use case.
   Use `Testing`, `In use` or `Rejected` only if the user asks for it.
-- **manager_comment**: `''` (empty) unless the user gives one.
-- **user_id**: the person the user names, if they exist in `profiles`.
-  Otherwise use an employee from the same department, or else `currentUser`.
-- **id**: the next free id (`uc-13`, `uc-14`, ...).
-- **created_at** and **updated_at**: today's date and time in ISO format,
-  for example `2026-12-14T10:00:00Z`.
+- **manager_comment**: `null` (no comment) unless the user gives one.
+- **author**: the email of one of the demo users in `seed.sql`
+  (for example `kirila@demo.com`). Use the person the user names, or else a demo
+  user from the same department. Do not add new users.
+- **created_at** and **updated_at**: today's date and time,
+  for example `2026-12-14 10:00:00+00`.
 
 ## Step 3. Check for duplicates
 
@@ -76,22 +77,23 @@ If the user wants changes, make them and ask again.
 
 ## Step 5. Save it in the right place
 
-- **If `supabase/seed.sql` exists:** add an `INSERT INTO use_cases (...)` there.
-  Look up the department by name with a subquery, for example
-  `(SELECT id FROM departments WHERE name = 'HR')`, instead of copying a uuid.
-  Remind the user that they must run the SQL themselves in the Supabase SQL editor.
-- **Otherwise:** add the entry at the end of the `useCases` list in
-  `src/data/fakeData.js`, in the same style as the other entries.
+Add a new row at the end of the `values` list of the `insert into public.use_cases`
+in `supabase/seed.sql`, in the same style as the other rows
+(author email, title, problem, AI tool, department name, hours, status, comment,
+created_at, updated_at). The seed looks up the user and department ids by email
+and name, so never copy a uuid.
+
+Remind the user that the app now reads from Supabase: the new use case only shows
+up after they run the new SQL themselves in the Supabase SQL editor
+(only the new row, so they do not add the old rows twice).
 
 ## Step 6. Run the tests
 
 Run `npm test`.
 
-- `tests/stats.test.js` checks the total "In use" hours as a fixed number.
-  If the new use case has status `In use`, that number changes:
-  update the expected number **and** the comment above it that adds up the
-  hours by hand, then run the tests again.
-- If any other test fails, STOP. Show the error in plain words.
+- `tests/database.test.js` checks that `seed.sql` still has at least 10 use cases
+  in at least 3 departments.
+- If any test fails, STOP. Show the error in plain words.
 
 ## Step 7. Summary
 

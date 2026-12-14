@@ -1,9 +1,9 @@
-import { CheckCircle2, Clock, FlaskConical, Layers } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AlertCircle, CheckCircle2, Clock, FlaskConical, Inbox, Layers, Loader2 } from 'lucide-react'
 import Badge from '../components/ui/Badge.jsx'
 import Card from '../components/ui/Card.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import StatCard from '../components/ui/StatCard.jsx'
-import { departments, useCases } from '../data/fakeData.js'
 import {
   aiToolUsage,
   countByStatus,
@@ -11,6 +11,7 @@ import {
   hoursByDepartment,
   totalHoursInUse,
 } from '../lib/stats.js'
+import { fetchAllUseCases, fetchDepartments, friendlyDbError } from '../lib/useCasesApi.js'
 
 // A simple horizontal bar made with plain CSS. `percent` is 0 to 100.
 function Bar({ percent, color = 'from-violet-600 to-violet-400' }) {
@@ -24,26 +25,100 @@ function Bar({ percent, color = 'from-violet-600 to-violet-400' }) {
   )
 }
 
+// How full a bar is, compared to the biggest value. Never divides by 0.
 function percentOf(value, max) {
-  return max === 0 ? 0 : (value / max) * 100
+  return max > 0 ? (value / max) * 100 : 0
 }
 
+// The biggest number in a list, or 0 when the list is empty.
+function biggest(numbers) {
+  return Math.max(0, ...numbers)
+}
+
+const PAGE_TITLE = 'Dashboard'
+const PAGE_DESCRIPTION = 'How much time AI saves the company, by status, department and tool.'
+
 export default function Dashboard() {
+  // All use cases and departments from the database, and how loading went:
+  // 'loading' -> 'ready' or 'error'. The page loads fresh data every time it opens.
+  // RLS gives a manager every use case (an employee would only get their own,
+  // but employees cannot open this page anyway).
+  const [useCases, setUseCases] = useState([])
+  const [departments, setDepartments] = useState([])
+  const [loadState, setLoadState] = useState('loading')
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+    fetchAllUseCases()
+      .then((rows) => {
+        if (ignore) return
+        setUseCases(rows)
+        setLoadState('ready')
+      })
+      .catch((error) => {
+        if (ignore) return
+        setErrorMessage(friendlyDbError(error))
+        setLoadState('error')
+      })
+    // If departments fail to load, the other cards still work
+    // (the department card just has no rows).
+    fetchDepartments()
+      .then((rows) => {
+        if (!ignore) setDepartments(rows)
+      })
+      .catch(() => {})
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  if (loadState === 'loading') {
+    return (
+      <div>
+        <PageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
+        <Card className="flex items-center justify-center gap-2 p-10 text-zinc-400">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          Loading dashboard…
+        </Card>
+      </div>
+    )
+  }
+
+  if (loadState === 'error') {
+    return (
+      <div>
+        <PageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
+        <Card className="p-6">
+          <p role="alert" className="flex items-center gap-3 text-rose-300">
+            <AlertCircle className="h-5 w-5 shrink-0" />
+            {errorMessage}
+          </p>
+        </Card>
+      </div>
+    )
+  }
+
+  // The 4 numbers, worked out by the helpers in src/lib/stats.js.
   const total = totalHoursInUse(useCases)
   const statusCounts = countByStatus(useCases)
   const departmentHours = hoursByDepartment(useCases, departments)
   const toolUsage = aiToolUsage(useCases)
 
   const countFor = (status) => statusCounts.find((row) => row.status === status).count
-  const maxDepartmentHours = Math.max(...departmentHours.map((row) => row.hours))
-  const maxToolCount = Math.max(...toolUsage.map((row) => row.count))
+  const maxDepartmentHours = biggest(departmentHours.map((row) => row.hours))
+  const maxToolCount = biggest(toolUsage.map((row) => row.count))
 
   return (
     <div>
-      <PageHeader
-        title="Dashboard"
-        description="How much time AI saves the company, by status, department and tool."
-      />
+      <PageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
+
+      {useCases.length === 0 && (
+        <Card className="mb-6 flex items-center gap-3 p-4 text-sm text-zinc-400">
+          <Inbox className="h-5 w-5 shrink-0 text-violet-300" />
+          No use cases yet. The numbers will appear here once employees log their first use cases.
+        </Card>
+      )}
 
       {/* Top row: key numbers */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -85,9 +160,9 @@ export default function Dashboard() {
           <ul className="mt-6 space-y-4">
             {departmentHours.map((row) => (
               <li key={row.department}>
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="font-medium text-zinc-300">{row.department}</span>
-                  <span className="font-semibold tabular-nums text-white">{formatHours(row.hours)} h</span>
+                <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate font-medium text-zinc-300">{row.department}</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-white">{formatHours(row.hours)} h</span>
                 </div>
                 <Bar percent={percentOf(row.hours, maxDepartmentHours)} />
               </li>
@@ -98,7 +173,7 @@ export default function Dashboard() {
         {/* Most used AI tools */}
         <Card className="p-6">
           <h2 className="font-semibold text-white">Most used AI tools</h2>
-          <p className="mt-1 text-sm text-zinc-500">Number of use cases per tool</p>
+          <p className="mt-1 text-sm text-zinc-500">Number of use cases per tool (all statuses)</p>
           <ol className="mt-6 space-y-4">
             {toolUsage.map((row, index) => (
               <li key={row.tool}>

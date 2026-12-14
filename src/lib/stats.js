@@ -20,12 +20,16 @@ export function countByStatus(useCases) {
 }
 
 // Hours saved per week by department, counting ONLY "In use".
-// Every department appears, even with 0 hours.
+// Every department appears, even with 0 hours. Most hours first;
+// when two departments have the same hours, they are sorted by name.
+// A use case with a missing or unknown department is simply not counted.
 export function hoursByDepartment(useCases, departments) {
-  return departments.map((dep) => ({
-    department: dep.name,
-    hours: totalHoursInUse(useCases.filter((uc) => uc.department_id === dep.id)),
-  }))
+  return departments
+    .map((dep) => ({
+      department: dep.name,
+      hours: totalHoursInUse(useCases.filter((uc) => uc.department_id === dep.id)),
+    }))
+    .sort((a, b) => b.hours - a.hours || a.department.localeCompare(b.department))
 }
 
 // How often each AI tool is used, highest first.

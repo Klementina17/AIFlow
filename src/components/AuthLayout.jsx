@@ -3,14 +3,10 @@ import Avatar from './Avatar.jsx'
 import DarkBackground from './DarkBackground.jsx'
 import Footer from './Footer.jsx'
 import Logo from './Logo.jsx'
-import { useCases } from '../data/fakeData.js'
-import { formatHours, totalHoursInUse } from '../lib/stats.js'
-
-const hoursSaved = formatHours(totalHoursInUse(useCases))
 
 // One quote per page, shown big in the left panel.
-// `name` is optional: Login has a slogan with no name, Sign up has a person
-// from the fake data (not a real person).
+// `name` is optional: Login has a slogan with no name, Sign up has a
+// made-up person (not a real person).
 const quotes = {
   login: { text: 'Know exactly what AI does for your company.' },
   signup: {
@@ -30,7 +26,9 @@ export default function AuthLayout() {
     <div className="relative flex min-h-screen text-zinc-100">
       <DarkBackground />
 
-      {/* Left panel: logo, quote, numbers */}
+      {/* Left panel: logo, quote, what the app does.
+          No numbers here: visitors are not logged in, so the database (RLS)
+          does not let them read use cases. */}
       <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-r border-white/10 bg-zinc-900/40 p-12 backdrop-blur-sm lg:flex xl:p-16">
         <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-purple-700/25 blur-3xl" />
 
@@ -55,12 +53,12 @@ export default function AuthLayout() {
 
         <div className="relative grid max-w-lg grid-cols-2 gap-4">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-3xl font-bold text-white">{hoursSaved}h</p>
-            <p className="mt-1 text-sm text-zinc-400">saved every week</p>
+            <p className="text-xl font-bold text-white">Log</p>
+            <p className="mt-1 text-sm text-zinc-400">every way you use AI at work</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-3xl font-bold text-white">{useCases.length}</p>
-            <p className="mt-1 text-sm text-zinc-400">use cases tracked</p>
+            <p className="text-xl font-bold text-white">Measure</p>
+            <p className="mt-1 text-sm text-zinc-400">the hours AI saves every week</p>
           </div>
         </div>
       </aside>
