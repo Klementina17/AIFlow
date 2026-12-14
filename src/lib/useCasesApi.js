@@ -1,4 +1,4 @@
-// All the database work for "My use cases" lives here, so the pages stay simple.
+// All the database work for "My use cases" and the manager "Review" page lives here, so the pages stay simple.
 // Each function either returns the data, or "throws" an error (the page catches it
 // and shows a friendly message).
 //
@@ -73,6 +73,34 @@ export async function deleteUseCase(id) {
   if (!data || data.length === 0) throw new Error('not found')
 }
 
+// ---- Manager review ----
+
+// ALL use cases (from every employee), newest first, each with its author's name.
+// "profiles(full_name)" asks Supabase to bring along the author's profile, because
+// use_cases.user_id points to profiles. RLS only gives all rows to a manager;
+// an employee would get just their own.
+export async function fetchAllUseCases() {
+  const { data, error } = await supabase
+    .from('use_cases')
+    .select(`${COLUMNS}, profiles(full_name)`)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+// Save a manager review: ONLY status and manager_comment are sent, so the
+// employee's title, problem, tool, department and hours can never be overwritten.
+// An empty comment (or only spaces) clears the comment.
+export async function saveReview(id, status, comment) {
+  const trimmed = comment.trim()
+  const changes = { status, manager_comment: trimmed === '' ? null : trimmed }
+  const { data, error } = await supabase.from('use_cases').update(changes).eq('id', id).select('id')
+  if (error) throw error
+  // No row changed: it was deleted, or RLS hid it (for example you are no longer a manager).
+  if (!data || data.length === 0) throw new Error('review not saved')
+  return changes
+}
+
 // All departments, sorted by name (for the dropdown).
 export async function fetchDepartments() {
   const { data, error } = await supabase.from('departments').select('id, name').order('name')
@@ -103,6 +131,13 @@ export function friendlyDbError(error) {
   }
   if (message === 'not found') {
     return 'This use case was not found. It may have been deleted already.'
+  }
+  if (message === 'review not saved') {
+    return 'Could not save. The use case may have been deleted, or you may no longer be a manager.'
+  }
+  // "42501" = the database said "not allowed" (RLS or the guard trigger).
+  if (error?.code === '42501') {
+    return 'You are not allowed to make this change.'
   }
   return 'Something went wrong. Please try again.'
 }
