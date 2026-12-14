@@ -69,17 +69,24 @@ AIFlow/
 ├── .gitignore
 ├── index.html
 ├── package.json
-├── vite.config.js
-├── tailwind.config.js
+├── vite.config.js             # Vite, Tailwind (v4, no tailwind.config.js needed) and test settings
 ├── public/
 │   └── _redirects             # "/* /index.html 200" - stops 404s on refresh in Netlify
 ├── src/
 │   ├── main.jsx               # App entry point
-│   ├── App.jsx                # Routes and layout (incl. footer with GitHub link)
+│   ├── App.jsx                # The list of routes (addresses) and which page each shows
+│   ├── data/
+│   │   └── fakeData.js        # Fake example data used until Supabase is connected
 │   ├── lib/
-│   │   └── supabaseClient.js  # Creates the Supabase client with the anon key
-│   ├── components/            # Reusable UI pieces (forms, cards, tables, footer)
-│   └── pages/                 # One file per page (Login, Signup, MyUseCases, Review, Dashboard)
+│   │   ├── stats.js           # Dashboard math (total hours, counts per status/department/tool)
+│   │   └── supabaseClient.js  # (planned) Creates the Supabase client with the anon key
+│   ├── index.css              # Loads Tailwind, Inter font theme and the dark page colors
+│   ├── components/            # App parts: Layout (sidebar), AuthLayout (quote + form), Footer, Logo,
+│   │   │                      #   Avatar, ToolChip, DarkBackground (grid + purple glow), UseCaseForm
+│   │   └── ui/                # Dark design building blocks: Button, Input, Select, Textarea, Card,
+│   │                          #   Badge (status), PageHeader, StatCard, EmptyState
+│   └── pages/                 # One file per page (Login, Signup, MyUseCases, Review, Dashboard, ...)
+├── tests/                     # Automated tests (Vitest), run with `npm test`
 ├── supabase/
 │   ├── migrations/            # SQL for tables, triggers and RLS policies
 │   └── seed.sql               # Sample departments and use cases
@@ -143,6 +150,7 @@ npm install          # Install dependencies (first time, or after package.json c
 npm run dev          # Start the local dev server (usually http://localhost:5173)
 npm run build        # Build the production version into dist/
 npm run preview      # Preview the production build locally
+npm test             # Run the automated tests once
 ```
 
 Before running locally, copy `.env.example` to `.env` and fill in:
@@ -195,4 +203,7 @@ The same two variables are set in the Netlify site settings for the live site.
 - Keep code simple and readable for a beginner. Prefer clear code over clever code.
 - Keep `public/_redirects` with the line `/* /index.html 200` so refreshing a page on Netlify does not give a 404.
 - At least one custom skill lives in `.claude/skills/<skill-name>/SKILL.md` and must be used at least once while building the project (for example on `feature/dashboard`).
+  Current custom skills:
+  - `git-commit`: commit, push and open a pull request when a feature is done.
+  - `add-use-case`: add sample use cases to the example data (`src/data/fakeData.js`, later `supabase/seed.sql`).
 - Update this CLAUDE.md when the project changes (new folders, commands, tables or rules).
